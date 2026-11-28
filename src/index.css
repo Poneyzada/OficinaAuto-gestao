@@ -1,0 +1,266 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body {
+  background-color: #0b0d13;
+  color: #f1f5f9;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Compositor-only entrance motion (transform + opacity, never scale(0)) */
+@keyframes reanimFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.reanim-card {
+  opacity: 0;
+  animation: reanimFadeUp 240ms var(--ease-out) forwards;
+  animation-delay: calc(var(--i, 0) * 38ms);
+  will-change: transform, opacity;
+}
+
+.reanim-press {
+  transition: transform 130ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.reanim-press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reanim-hover-lift {
+    transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .reanim-hover-lift:hover {
+    transform: translateY(-2px);
+    border-color: rgba(212, 175, 55, 0.45);
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65);
+  }
+}
+
+/* Dotted tactical map background like FoCar Sales Statistics */
+.focar-dotted-map {
+  background-color: #111520;
+  background-image: radial-gradient(rgba(212, 175, 55, 0.22) 1.25px, transparent 1.25px),
+    radial-gradient(rgba(37, 99, 235, 0.16) 1.25px, #111520 1.25px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+/* Glowing active sidebar pill (J. Tosta Navy Blue + Gold rim) */
+.focar-active-pill {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 65%, #0f2942 100%);
+  box-shadow: 0 6px 20px -4px rgba(37, 99, 235, 0.55), inset 0 1px 0 0 rgba(212, 175, 55, 0.45);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.focar-gold-pill {
+  background: linear-gradient(135deg, #d4af37 0%, #b38f22 100%);
+  box-shadow: 0 6px 18px -4px rgba(212, 175, 55, 0.45);
+}
+
+/* Dark theme automatic adaptation for inner module cards & tables (excluding print modal) */
+.platform-dark-content .bg-white:not(#printable-area):not(#printable-area *) {
+  background-color: #151924 !important;
+  color: #f1f5f9 !important;
+  border-color: #232a3b !important;
+}
+
+.platform-dark-content .bg-slate-50:not(#printable-area *),
+.platform-dark-content .bg-slate-50\/50:not(#printable-area *),
+.platform-dark-content .bg-slate-50\/60:not(#printable-area *),
+.platform-dark-content .bg-slate-50\/70:not(#printable-area *),
+.platform-dark-content .bg-slate-100:not(#printable-area *) {
+  background-color: #1b2130 !important;
+  color: #e2e8f0 !important;
+  border-color: #283044 !important;
+}
+
+.platform-dark-content .text-slate-900:not(#printable-area):not(#printable-area *),
+.platform-dark-content .text-slate-800:not(#printable-area):not(#printable-area *),
+.platform-dark-content .text-tosta-navy:not(.bg-tosta-gold):not(.focar-gold-pill):not(#printable-area):not(#printable-area *) {
+  color: #f8fafc !important;
+}
+
+.platform-dark-content .text-slate-700:not(#printable-area):not(#printable-area *),
+.platform-dark-content .text-slate-600:not(#printable-area):not(#printable-area *),
+.platform-dark-content .text-slate-500:not(#printable-area):not(#printable-area *) {
+  color: #94a3b8 !important;
+}
+
+.platform-dark-content .border-slate-200:not(#printable-area *),
+.platform-dark-content .border-slate-300:not(#printable-area *),
+.platform-dark-content .divide-slate-200:not(#printable-area *) > :not([hidden]) ~ :not([hidden]) {
+  border-color: #242c3d !important;
+}
+
+.platform-dark-content input:not(#printable-area *),
+.platform-dark-content select:not(#printable-area *),
+.platform-dark-content textarea:not(#printable-area *) {
+  background-color: #0f131d !important;
+  color: #f8fafc !important;
+  border-color: #2b354b !important;
+}
+
+.platform-dark-content input:focus,
+.platform-dark-content select:focus {
+  border-color: #d4af37 !important;
+  outline: none !important;
+}
+
+.platform-dark-content tr.hover\:bg-slate-50:hover:not(#printable-area *) {
+  background-color: #1e2536 !important;
+}
+
+/* Keep printable area 100% white & crisp for official PDF export (OS + Contrato) */
+.platform-dark-content #printable-area,
+#printable-area {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-radius: 1rem;
+  color-scheme: light;
+}
+#printable-area * {
+  color-scheme: light;
+}
+#printable-area tbody td,
+#printable-area p,
+#printable-area div {
+  color: inherit;
+}
+#printable-area thead tr.bg-tosta-navy,
+#printable-area thead tr.bg-tosta-navy th {
+  background-color: #0a2239 !important;
+  color: #ffffff !important;
+}
+#printable-area .bg-slate-50,
+#printable-area .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+/* Light tinted boxes -> dark tinted glass on the platform */
+.platform-dark-content .bg-blue-50:not(#printable-area *),
+.platform-dark-content .bg-blue-50\/70:not(#printable-area *) {
+  background-color: rgba(37, 99, 235, 0.12) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+.platform-dark-content .bg-amber-50:not(#printable-area *),
+.platform-dark-content .bg-amber-50\/60:not(#printable-area *),
+.platform-dark-content .bg-amber-50\/70:not(#printable-area *) {
+  background-color: rgba(212, 175, 55, 0.1) !important;
+  border-color: rgba(212, 175, 55, 0.35) !important;
+}
+.platform-dark-content .bg-emerald-50:not(#printable-area *),
+.platform-dark-content .bg-emerald-50\/70:not(#printable-area *) {
+  background-color: rgba(16, 185, 129, 0.1) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+.platform-dark-content .bg-purple-50:not(#printable-area *),
+.platform-dark-content .bg-rose-50:not(#printable-area *) {
+  background-color: rgba(168, 85, 247, 0.1) !important;
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+
+/* Light badges -> translucent dark badges */
+.platform-dark-content .bg-emerald-100:not(#printable-area *) { background-color: rgba(16, 185, 129, 0.18) !important; }
+.platform-dark-content .bg-amber-100:not(#printable-area *) { background-color: rgba(245, 158, 11, 0.18) !important; }
+.platform-dark-content .bg-blue-100:not(#printable-area *) { background-color: rgba(59, 130, 246, 0.2) !important; }
+.platform-dark-content .bg-purple-100:not(#printable-area *) { background-color: rgba(168, 85, 247, 0.2) !important; }
+.platform-dark-content .bg-rose-100:not(#printable-area *) { background-color: rgba(244, 63, 94, 0.2) !important; }
+.platform-dark-content .bg-slate-200:not(#printable-area *),
+.platform-dark-content .bg-slate-200\/80:not(#printable-area *) { background-color: #273046 !important; color: #e2e8f0 !important; }
+
+/* Dark colored texts -> readable light tones */
+.platform-dark-content .text-emerald-700:not(#printable-area *),
+.platform-dark-content .text-emerald-800:not(#printable-area *),
+.platform-dark-content .text-emerald-900:not(#printable-area *) { color: #6ee7b7 !important; }
+.platform-dark-content .text-amber-700:not(#printable-area *),
+.platform-dark-content .text-amber-800:not(#printable-area *),
+.platform-dark-content .text-amber-900:not(#printable-area *),
+.platform-dark-content .text-tosta-goldDark:not(#printable-area *) { color: #fcd34d !important; }
+.platform-dark-content .text-blue-700:not(#printable-area *),
+.platform-dark-content .text-blue-800:not(#printable-area *),
+.platform-dark-content .text-blue-900:not(#printable-area *) { color: #93c5fd !important; }
+.platform-dark-content .text-purple-700:not(#printable-area *),
+.platform-dark-content .text-purple-800:not(#printable-area *),
+.platform-dark-content .text-purple-900:not(#printable-area *) { color: #d8b4fe !important; }
+.platform-dark-content .text-rose-600:not(#printable-area *),
+.platform-dark-content .text-rose-700:not(#printable-area *),
+.platform-dark-content .text-rose-800:not(#printable-area *) { color: #fda4af !important; }
+
+/* Badges and chips never break mid-word */
+.platform-dark-content td span.rounded-full,
+.platform-dark-content td span.rounded {
+  white-space: nowrap;
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reanim-card {
+    animation-name: none;
+    opacity: 1;
+    transform: none;
+  }
+  .reanim-hover-lift:hover {
+    transform: none;
+  }
+}
+
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #printable-area,
+  #printable-area * {
+    visibility: visible;
+  }
+  #printable-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Custom dark scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0d13;
+}
+::-webkit-scrollbar-thumb {
+  background: #283147;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}

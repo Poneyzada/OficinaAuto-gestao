@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -15,9 +15,11 @@ import {
 import {
   CATALOG_ITEMS,
   JTOSTA_STORE,
+  VEHICLE_FILTERS,
   formatBRL,
   type CatalogItem
 } from '../data/catalog';
+import type { UserGaragePrefs } from './EntranceFilterModal';
 
 export interface CartEntry {
   item: CatalogItem;
@@ -28,6 +30,7 @@ interface WhatsAppCartDrawerProps {
   open: boolean;
   items: CartEntry[];
   activeFilterTags: string[];
+  garagePrefs: UserGaragePrefs;
   onClose: () => void;
   onUpdateQty: (id: string, delta: number) => void;
   onRemove: (id: string) => void;
@@ -39,6 +42,7 @@ export const WhatsAppCartDrawer: React.FC<WhatsAppCartDrawerProps> = ({
   open,
   items,
   activeFilterTags,
+  garagePrefs,
   onClose,
   onUpdateQty,
   onRemove,
@@ -53,6 +57,24 @@ export const WhatsAppCartDrawer: React.FC<WhatsAppCartDrawerProps> = ({
   >('Na Oficina (Av. Tiradentes)');
   const [paymentMethod, setPaymentMethod] = useState<'Pix' | 'Cartão' | 'Dinheiro'>('Pix');
   const [copied, setCopied] = useState(false);
+
+  // Sync entrance filter preferences automatically into WhatsApp cart fields
+  useEffect(() => {
+    if (garagePrefs.customVehicleText) {
+      setVehicleModel(garagePrefs.customVehicleText);
+    } else if (garagePrefs.vehicleId !== 'todos') {
+      const found = VEHICLE_FILTERS.find((v) => v.id === garagePrefs.vehicleId);
+      if (found) setVehicleModel(found.short);
+    }
+
+    if (garagePrefs.profile === 'app') {
+      setServiceMode('Motorista App (Ratos da Pista)');
+    } else if (garagePrefs.profile === 'socorro') {
+      setServiceMode('Socorro de Pista BA-099');
+    } else {
+      setServiceMode('Na Oficina (Av. Tiradentes)');
+    }
+  }, [garagePrefs]);
 
   const totalUnits = items.reduce((s, e) => s + e.qty, 0);
   const rawSubtotal = items.reduce((s, e) => s + e.item.price * e.qty, 0);

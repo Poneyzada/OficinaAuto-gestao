@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, MessageCircle } from 'lucide-react';
+import { Car, ShoppingBag, MessageCircle } from 'lucide-react';
 
 export type SectionId = 'hero' | 'inside' | 'catalogo' | 'revisao';
 
@@ -8,8 +8,9 @@ interface NavbarProps {
   isLightSection: boolean;
   cartCount: number;
   cartPulse: boolean;
+  vehicleLabel: string;
   onNavigate: (id: SectionId) => void;
-  onOpenSaldao: () => void;
+  onOpenGarageFilter: () => void;
   onOpenCart: () => void;
 }
 
@@ -25,8 +26,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   isLightSection,
   cartCount,
   cartPulse,
+  vehicleLabel,
   onNavigate,
-  onOpenSaldao,
+  onOpenGarageFilter,
   onOpenCart
 }) => {
   const activeIdx = Math.max(
@@ -101,14 +103,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Right Actions: SALDÃO % + Cart Drawer + WhatsApp */}
+        {/* Right Actions: Meu Carro (Filter Modal) + Cart Drawer + WhatsApp */}
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
-            onClick={onOpenSaldao}
-            className="jt-press hidden sm:inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-tosta-gold text-tosta-obsidian font-mono text-[11px] font-extrabold tracking-wider shadow-lg hover:bg-tosta-goldLight"
+            onClick={onOpenGarageFilter}
+            className="jt-press inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-tosta-gold text-tosta-obsidian font-extrabold text-[11px] shadow-lg hover:bg-tosta-goldLight max-w-[140px] sm:max-w-[180px]"
           >
-            % SALDÃO
+            <Car className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{vehicleLabel}</span>
           </button>
 
           <button

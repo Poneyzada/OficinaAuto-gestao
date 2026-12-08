@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #070d17;
+  color: #f8fafc;
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Tactile press feedback — Emil Kowalski standard (150ms ease-out, scale 0.97) */
+.jt-press {
+  transition: transform 150ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.jt-press:active {
+  transform: scale(0.97);
+}
+
+/* Gated hover elevation — only on fine pointer devices (never stuck on touch!) */
+@media (hover: hover) and (pointer: fine) {
+  .jt-card-hover {
+    transition: transform 220ms var(--ease-out), border-color 200ms ease, box-shadow 220ms var(--ease-out);
+  }
+  .jt-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 38px -16px rgba(7, 13, 23, 0.28);
+  }
+}
+
+/* NatureBarr-inspired floating pill nav indicator */
+.jt-pill-indicator {
+  transition: transform 280ms var(--ease-in-out);
+  will-change: transform;
+}
+
+/* Smooth blur crossfade for morphing state labels (e.g. + Adicionar -> ✓ Adicionado) */
+.jt-morph-content {
+  transition: filter 180ms ease, opacity 180ms ease, transform 180ms var(--ease-out);
+}
+.jt-morph-content.is-blurring {
+  filter: blur(2px);
+  opacity: 0.6;
+  transform: scale(0.96);
+}
+
+/* Staggered card entrance (never scale(0) — starts from scale(0.96) + opacity 0) */
+@keyframes jtReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.jt-reveal {
+  opacity: 0;
+  animation: jtReveal 260ms var(--ease-out) forwards;
+  animation-delay: calc(var(--i, 0) * 35ms);
+  will-change: transform, opacity;
+}
+
+/* Cart badge pulse when adding an item */
+@keyframes jtCartPulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.jt-cart-pulse {
+  animation: jtCartPulse 280ms var(--ease-out);
+}
+
+/* Asymmetric drawer transitions: enter 340ms --ease-drawer, exit faster 220ms --ease-out */
+.jt-drawer-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
+}
+.jt-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.jt-drawer-panel {
+  transform: translateX(100%);
+  transition: transform 220ms var(--ease-out);
+  will-change: transform;
+}
+.jt-drawer-panel.is-open {
+  transform: translateX(0);
+  transition: transform 340ms var(--ease-drawer);
+}
+
+/* Dynamic Hero Glow transition */
+.jt-hero-glow {
+  transition: background 420ms var(--ease-in-out), opacity 320ms ease;
+}
+
+/* Architectural subtle dot grid for dark editorial blocks */
+.jt-dot-grid {
+  background-image: radial-gradient(rgba(212, 175, 55, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Reduced motion accessibility — gentler transitions, zero movement */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .jt-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .jt-card-hover:hover,
+  .jt-press:active {
+    transform: none;
+  }
+  .jt-drawer-panel {
+    transition: opacity 180ms ease;
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #070d17;
+}
+::-webkit-scrollbar-thumb {
+  background: #233046;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}

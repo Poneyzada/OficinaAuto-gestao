@@ -27,7 +27,7 @@ function buildDirectWhatsAppUrl(tag: string, title: string, detail: string) {
 
 export const LocationRescueSection: React.FC = () => {
   return (
-    <section className="bg-[#0B1220] text-white py-20 px-4 sm:px-8 border-t border-white/10">
+    <section id="socorro" className="bg-[#0B1220] text-white py-20 px-4 sm:px-8 border-t border-white/10">
       <div className="max-w-7xl mx-auto space-y-12">
         {/* 3 Special Programs: SOS BA-099, Clube Ratos da Pista, Seguro Oficina */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

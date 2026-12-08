@@ -237,8 +237,8 @@ export const WhatsAppCartDrawer: React.FC<WhatsAppCartDrawerProps> = ({
             </div>
             <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
-                style={{ width: `${checkupPct}%` }}
+                className="jt-progress-fill h-full w-full rounded-full bg-emerald-500"
+                style={{ transform: `scaleX(${checkupPct / 100})` }}
               />
             </div>
           </div>
@@ -259,8 +259,8 @@ export const WhatsAppCartDrawer: React.FC<WhatsAppCartDrawerProps> = ({
             </div>
             <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-tosta-gold transition-[width] duration-300"
-                style={{ width: `${hasComboDiscount ? 100 : comboPct}%` }}
+                className="jt-progress-fill h-full w-full rounded-full bg-tosta-gold"
+                style={{ transform: `scaleX(${hasComboDiscount ? 1 : comboPct / 100})` }}
               />
             </div>
           </div>

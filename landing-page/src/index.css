@@ -21,12 +21,47 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Tactile press feedback — Emil Kowalski standard (150ms ease-out, scale 0.97) */
+/* Apple-grade display typography discipline: negative tracking + tight leading on large display text */
+.font-display {
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+}
+
+/* Tactile press feedback — instant response on pointer-down (Apple + Emil standard) */
 .jt-press {
-  transition: transform 150ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition: transform 120ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 .jt-press:active {
   transform: scale(0.97);
+}
+
+/* Apple translucent glass material with light-catching hairline edge */
+.jt-glass-dark {
+  background: rgba(11, 18, 32, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px -14px rgba(2, 6, 23, 0.65);
+}
+
+.jt-glass-light {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 28px -12px rgba(15, 23, 42, 0.16);
+}
+
+/* GPU-only progress bar fill (scaleX avoids layout reflow!) */
+.jt-progress-fill {
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-drawer), background-color 220ms ease;
+  will-change: transform;
+}
+
+/* Smooth kit slot state transition (interruptible, starts from scale 0.96, never scale 0) */
+.jt-slot {
+  transition: transform 220ms var(--ease-out), border-color 200ms ease, background-color 200ms ease, box-shadow 220ms var(--ease-out);
 }
 
 /* Gated hover elevation — only on fine pointer devices (never stuck on touch!) */
@@ -125,7 +160,7 @@ body {
   background-size: 24px 24px;
 }
 
-/* Reduced motion accessibility — gentler transitions, zero movement */
+/* Reduced motion & reduced transparency accessibility (Apple HIG) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -141,6 +176,22 @@ body {
   }
   .jt-drawer-panel {
     transition: opacity 180ms ease;
+  }
+  .jt-progress-fill {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .jt-glass-dark {
+    background: #0b1220;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .jt-glass-light {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

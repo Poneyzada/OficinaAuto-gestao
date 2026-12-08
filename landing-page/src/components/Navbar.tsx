@@ -1,7 +1,7 @@
 import React from 'react';
 import { Car, ShoppingBag, MessageCircle } from 'lucide-react';
 
-export type SectionId = 'hero' | 'inside' | 'catalogo' | 'revisao';
+export type SectionId = 'hero' | 'inside' | 'catalogo' | 'socorro';
 
 interface NavbarProps {
   activeSection: SectionId;
@@ -17,8 +17,8 @@ interface NavbarProps {
 const NAV_ITEMS: { id: SectionId; label: string }[] = [
   { id: 'hero', label: 'Destaques' },
   { id: 'inside', label: 'Por Dentro' },
-  { id: 'catalogo', label: 'Catálogo' },
-  { id: 'revisao', label: 'Monte sua Revisão' }
+  { id: 'catalogo', label: 'Catálogo e Kit' },
+  { id: 'socorro', label: 'Socorro e Clube' }
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -46,10 +46,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             e.preventDefault();
             onNavigate('hero');
           }}
-          className={`pointer-events-auto jt-press flex items-center gap-2.5 pr-4 pl-1.5 py-1.5 rounded-full backdrop-blur-md border shadow-lg ${
+          className={`pointer-events-auto jt-press flex items-center gap-2.5 pr-4 pl-1.5 py-1.5 rounded-full ${
             isLightSection
-              ? 'bg-white/90 border-slate-200/90 text-tosta-ink'
-              : 'bg-[#0B1220]/85 border-white/10 text-white'
+              ? 'jt-glass-light text-tosta-ink'
+              : 'jt-glass-dark text-white'
           }`}
         >
           <img
@@ -68,10 +68,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Center Floating Pill Nav (NatureBarr signature with GPU sliding indicator) */}
         <nav
           aria-label="Navegação principal"
-          className={`pointer-events-auto hidden lg:grid grid-cols-4 relative p-1 rounded-full backdrop-blur-md border shadow-lg w-[460px] ${
+          className={`pointer-events-auto hidden lg:grid grid-cols-4 relative p-1 rounded-full w-[480px] ${
             isLightSection
-              ? 'bg-white/90 border-slate-200/90 text-slate-600'
-              : 'bg-[#0B1220]/85 border-white/10 text-slate-300'
+              ? 'jt-glass-light text-slate-600'
+              : 'jt-glass-dark text-slate-300'
           }`}
         >
           <div

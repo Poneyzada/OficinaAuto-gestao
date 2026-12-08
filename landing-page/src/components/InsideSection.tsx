@@ -16,8 +16,8 @@ const PILLARS = [
   {
     num: '01',
     short: 'Alinhamento 3D',
-    kicker: 'GEOMETRIA & PNEUS',
-    title: 'ALINHAMENTO 3D & MONTAGEM CORTESIA',
+    kicker: 'GEOMETRIA E PNEUS',
+    title: 'ALINHAMENTO 3D E MONTAGEM CORTESIA',
     copy: 'Rampa dedicada na Av. Tiradentes com pacote fechado de Alinhamento + Balanceamento das 4 rodas por R$ 80,00. Comprou pneu novo na J. Tosta? A montagem sai 100% cortesia na OS.',
     highlight: 'R$ 80,00 o pacote completo 4 rodas',
     metrics: ['4 Blocos de 90 min/dia', 'Pneus Aro 13 ao 18', 'Sem surpresas no caixa'],
@@ -49,8 +49,8 @@ const PILLARS = [
   {
     num: '04',
     short: 'Socorro BA-099',
-    kicker: 'ESTRADA DO COCO & RATOS DA PISTA',
-    title: 'RESGATE VOLANTE & CLUBE PARA MOTORISTAS APP',
+    kicker: 'ESTRADA DO COCO E RATOS DA PISTA',
+    title: 'RESGATE VOLANTE E CLUBE PARA MOTORISTAS APP',
     copy: 'Bateria arriou ou pneu furou na Estrada do Coco? Acione o Socorro Volante J. Tosta pelo WhatsApp. Motoristas Uber/99 cadastrados no Clube Ratos da Pista têm taxa zero de deslocamento.',
     highlight: 'Seguro Oficina R$ 49,90/mês • App Taxa Zero',
     metrics: ['Booster & Troca de Bateria', 'Guincho Parceiro p/ Base', 'Clube Ratos da Pista'],

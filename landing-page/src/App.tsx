@@ -12,7 +12,6 @@ import { Navbar, type SectionId } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { InsideSection } from './components/InsideSection';
 import { CatalogSection } from './components/CatalogSection';
-import { KitBuilderSection } from './components/KitBuilderSection';
 import { LocationRescueSection } from './components/LocationRescueSection';
 import {
   EntranceFilterModal,
@@ -59,7 +58,7 @@ export function App() {
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleFilterId>(garagePrefs.vehicleId);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // WhatsApp Cart state
+  // WhatsApp Cart state (1:1 single source of truth for the Catalog, 3-Slot Kit, and Drawer!)
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [cartPulse, setCartPulse] = useState<boolean>(false);
@@ -71,9 +70,9 @@ export function App() {
   });
   const toastTimerRef = useRef<number | null>(null);
 
-  // Track active section on scroll for sliding pill navbar & adaptive light/dark chrome
+  // Track active section on scroll for sliding pill navbar & adaptive light/dark glass chrome
   useEffect(() => {
-    const ids: SectionId[] = ['hero', 'inside', 'catalogo', 'revisao'];
+    const ids: SectionId[] = ['hero', 'inside', 'catalogo', 'socorro'];
     const handleScroll = () => {
       const y = window.scrollY + window.innerHeight * 0.35;
       let current: SectionId = 'hero';
@@ -139,7 +138,7 @@ export function App() {
       }
       toastTimerRef.current = window.setTimeout(() => {
         setAddedToast((prev) => ({ ...prev, visible: false }));
-      }, 3400);
+      }, 3200);
     }
   };
 
@@ -153,25 +152,8 @@ export function App() {
       }
       return [...prev, { item, qty: 1 }];
     });
-    // Continuous shopping flow: user stays on catalog and gets subtle toast + live badge!
+    // Continuous shopping flow: user stays in the catalog while the 3-slot Kit fills live!
     triggerCartFeedback(item);
-  };
-
-  const handleAddKit = (kitItems: CatalogItem[]) => {
-    setCart((prev) => {
-      const next = [...prev];
-      for (const item of kitItems) {
-        const idx = next.findIndex((e) => e.item.id === item.id);
-        if (idx >= 0) {
-          next[idx] = { ...next[idx], qty: next[idx].qty + 1 };
-        } else {
-          next.push({ item, qty: 1 });
-        }
-      }
-      return next;
-    });
-    triggerCartFeedback();
-    setTimeout(() => setDrawerOpen(true), 420);
   };
 
   const handleUpdateQty = (id: string, delta: number) => {
@@ -187,7 +169,9 @@ export function App() {
   };
 
   const cartCount = cart.reduce((s, e) => s + e.qty, 0);
-  const cartTotal = cart.reduce((s, e) => s + e.item.price * e.qty, 0);
+  const rawCartTotal = cart.reduce((s, e) => s + e.item.price * e.qty, 0);
+  const hasComboDiscount = cartCount >= 3 || rawCartTotal >= 350;
+  const discountedCartTotal = hasComboDiscount ? rawCartTotal * 0.95 : rawCartTotal;
 
   const cartQtyMap = useMemo(() => {
     const map: Record<string, number> = {};
@@ -249,11 +233,13 @@ export function App() {
 
         <InsideSection onSelectCategory={handleExploreCategory} />
 
+        {/* Unified Catalog + Live 3-Slot Kit Builder (Zero duplication!) */}
         <CatalogSection
           selectedCategory={selectedCategory}
           selectedVehicle={selectedVehicle}
           searchQuery={searchQuery}
           garagePrefs={garagePrefs}
+          cart={cart}
           onChangeCategory={setSelectedCategory}
           onChangeVehicle={(veh) => {
             setSelectedVehicle(veh);
@@ -262,16 +248,16 @@ export function App() {
           onChangeSearch={setSearchQuery}
           onOpenGarageFilter={() => setFilterModalOpen(true)}
           onAddItem={handleAddItem}
+          onUpdateQty={handleUpdateQty}
+          onOpenCart={() => setDrawerOpen(true)}
           cartQtyMap={cartQtyMap}
           recentlyAddedId={recentlyAddedId}
         />
 
-        <KitBuilderSection onAddKit={handleAddKit} />
-
         <LocationRescueSection />
       </main>
 
-      {/* Interruptible Sonner-style Add-to-Cart Toast (stays out of the way so user keeps shopping!) */}
+      {/* Interruptible Sonner-style Toast (never steals focus; user keeps shopping seamlessly) */}
       <div
         aria-live="polite"
         className={`fixed z-40 left-4 right-4 sm:left-auto sm:right-6 transition-[transform,opacity] duration-300 pointer-events-none ${
@@ -283,7 +269,7 @@ export function App() {
         }`}
         style={{ transitionTimingFunction: 'var(--ease-drawer)' }}
       >
-        <div className="pointer-events-auto sm:max-w-sm ml-auto p-3.5 rounded-2xl bg-[#0D1526]/95 backdrop-blur-md border border-tosta-gold/50 shadow-2xl flex items-center justify-between gap-3">
+        <div className="pointer-events-auto jt-glass-dark sm:max-w-sm ml-auto p-3.5 rounded-2xl border-tosta-gold/45 flex items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <div className="min-w-0">
@@ -291,7 +277,7 @@ export function App() {
                 {addedToast.title}
               </div>
               <div className="font-mono text-[10px] text-tosta-gold truncate">
-                Salvo com {addedToast.tag} • Continue comprando
+                {addedToast.tag} • {hasComboDiscount ? '5% OFF ativo!' : `Kit ${Math.min(cartCount, 3)}/3`}
               </div>
             </div>
           </div>
@@ -310,22 +296,48 @@ export function App() {
         </div>
       </div>
 
-      {/* Floating Bottom WhatsApp Summary Bar (always 1 tap away when cart has items!) */}
+      {/* Apple Translucent Floating Bottom Dock (Live Kit Slots + 5% OFF Status + WhatsApp CTA) */}
       {cartCount > 0 && !drawerOpen && !filterModalOpen && (
         <div className="fixed bottom-4 inset-x-4 z-40 sm:left-auto sm:right-6 sm:w-auto">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="jt-press w-full sm:w-auto px-5 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xl border border-emerald-400/40 flex items-center justify-between gap-5"
+            className="jt-press jt-glass-dark w-full sm:w-auto pl-3.5 pr-2 py-2 rounded-full flex items-center justify-between gap-4 border-emerald-400/35"
           >
-            <span className="flex items-center gap-2.5 text-xs font-extrabold">
-              <span className="w-6 h-6 rounded-full bg-white text-emerald-700 font-mono text-xs font-black flex items-center justify-center">
-                {cartCount}
+            <span className="flex items-center gap-2.5">
+              {/* 3-Dot Live Kit Progress */}
+              <span className="flex items-center gap-1" aria-hidden="true">
+                {[0, 1, 2].map((dot) => (
+                  <span
+                    key={dot}
+                    className={`w-2 h-2 rounded-full transition-colors duration-200 ${
+                      hasComboDiscount
+                        ? 'bg-emerald-400'
+                        : dot < cartCount
+                        ? 'bg-tosta-gold'
+                        : 'bg-white/20'
+                    }`}
+                  />
+                ))}
               </span>
-              <span>Finalizar no WhatsApp</span>
+              <span className="text-left leading-tight">
+                <span className="block text-xs font-extrabold text-white">
+                  {cartCount} {cartCount === 1 ? 'item' : 'itens'} no Kit
+                </span>
+                <span
+                  className={`block font-mono text-[10px] font-bold ${
+                    hasComboDiscount ? 'text-emerald-400' : 'text-tosta-gold'
+                  }`}
+                >
+                  {hasComboDiscount
+                    ? '5% OFF + Check-up ativos'
+                    : `Faltam ${Math.max(0, 3 - cartCount)} p/ 5% OFF`}
+                </span>
+              </span>
             </span>
-            <span className="flex items-center gap-1.5 font-mono text-sm font-black">
-              {formatBRL(cartTotal)}
+
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-black shadow-lg">
+              <span>{formatBRL(discountedCartTotal)}</span>
               <MessageCircle className="w-4 h-4" />
             </span>
           </button>
@@ -338,7 +350,7 @@ export function App() {
           type="button"
           onClick={() => setFilterModalOpen(true)}
           aria-label="Filtrar para meu carro"
-          className="jt-press sm:hidden fixed bottom-4 right-4 z-40 px-4 py-3 rounded-full bg-tosta-navy border border-tosta-gold/60 text-tosta-gold text-xs font-extrabold shadow-2xl flex items-center gap-2"
+          className="jt-press jt-glass-dark sm:hidden fixed bottom-4 right-4 z-40 px-4 py-3 rounded-full border-tosta-gold/50 text-tosta-gold text-xs font-extrabold flex items-center gap-2"
         >
           <ShoppingBag className="w-4 h-4" />
           <span>Filtrar p/ Meu Carro</span>

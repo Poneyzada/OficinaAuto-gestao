@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Car,
   Check,
   ChevronDown,
+  ChevronUp,
   Flame,
   Gift,
   MessageCircle,
@@ -65,7 +66,25 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   recentlyAddedId
 }) => {
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : true
+  );
+  const [showAllItems, setShowAllItems] = useState<boolean>(false);
   const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  // Keep mobile clean: show 3 items initially on mobile (6 on desktop) with "Ver mais"
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  // Reset collapse state whenever filters or search change so mobile never dumps 20+ cards at once
+  useEffect(() => {
+    setShowAllItems(false);
+  }, [selectedCategory, selectedVehicle, normalizedQuery]);
 
   const filteredItems = useMemo(() => {
     return CATALOG_ITEMS.filter((item) => {
@@ -136,6 +155,9 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
     selectedCategory !== 'todos' || selectedVehicle !== 'todos' || normalizedQuery.length > 0;
 
   const quickStarters = KIT_BUILDER_OPTIONS.slice(0, 3);
+  const initialLimit = isMobileViewport ? 3 : 6;
+  const visibleItems = showAllItems ? filteredItems : filteredItems.slice(0, initialLimit);
+  const hiddenCount = Math.max(0, filteredItems.length - visibleItems.length);
 
   return (
     <section
@@ -498,8 +520,9 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             </div>
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {filteredItems.map((item, idx) => {
+            {visibleItems.map((item, idx) => {
               const qtyInCart = cartQtyMap[item.id] || 0;
               const isJustAdded = recentlyAddedId === item.id;
               const isExpanded = expandedCardId === item.id;
@@ -668,6 +691,33 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               );
             })}
           </div>
+
+          {/* Progressive Disclosure ("Ver mais") — keeps mobile super clean after 3 items! */}
+          {filteredItems.length > initialLimit && (
+            <div className="mt-7 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAllItems((prev) => !prev)}
+                className="jt-press w-full sm:w-auto px-7 py-3.5 rounded-full bg-tosta-navy hover:bg-tosta-navyLight text-tosta-gold font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2.5 shadow-lg border border-tosta-gold/30"
+              >
+                {showAllItems ? (
+                  <>
+                    <ChevronUp className="w-4 h-4" />
+                    <span>Mostrar menos (deixar {initialLimit} primeiros)</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Ver mais do catálogo (+{hiddenCount} {hiddenCount === 1 ? 'opção' : 'opções'})</span>
+                    <ChevronDown className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+              <span className="font-mono text-[11px] text-slate-500">
+                Exibindo {visibleItems.length} de {filteredItems.length} itens encontrados
+              </span>
+            </div>
+          )}
+          </>
         )}
       </div>
     </section>

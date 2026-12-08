@@ -167,11 +167,69 @@ export const WhatsAppCartDrawer: React.FC<WhatsAppCartDrawerProps> = ({
     }
   };
 
-  // Up to 2 upsell suggestions not currently in cart
-  const inCartIds = new Set(items.map((e) => e.item.id));
-  const upsellItems = CATALOG_ITEMS.filter(
-    (i) => !inCartIds.has(i.id) && (i.id === 'SRV-004' || i.id === 'CMB-03' || i.id === 'CMB-05')
-  ).slice(0, 2);
+  // Context-aware mechanical upsell ("Aproveite a ida à rampa") based on what's in the cart!
+  const smartUpsells = useMemo(() => {
+    const inCartIds = new Set(items.map((e) => e.item.id));
+    const categories = new Set(items.map((e) => e.item.category));
+
+    const candidates: { id: string; reason: string }[] = [];
+
+    if (categories.has('pneus')) {
+      candidates.push(
+        { id: 'SRV-004', reason: 'Essencial p/ não gastar pneu novo torto' },
+        { id: 'SRV-010', reason: 'Corrige inclinação da roda na rampa' },
+        { id: 'CMB-05', reason: 'Já aproveita com as rodas desmontadas' }
+      );
+    }
+    if (categories.has('direcao')) {
+      candidates.push(
+        { id: 'SRV-004', reason: 'Obrigatório após mexer em direção/terminal' },
+        { id: 'SRV-010', reason: 'Deixa a geometria 100% zerada' }
+      );
+    }
+    if (categories.has('oleos') || categories.has('saldao')) {
+      candidates.push(
+        { id: 'CMB-03', reason: 'Protege o motor contra fervura no calor' },
+        { id: 'SRV-004', reason: 'Já faz alinhamento na mesma ida à rampa' },
+        { id: 'CMB-05', reason: 'Revisão completa de freio p/ estrada' }
+      );
+    }
+    if (categories.has('arrefecimento')) {
+      candidates.push(
+        { id: 'SRV-011', reason: 'Deixa o sistema de freio 100% revisado' },
+        { id: 'CMB-03', reason: 'Limpeza completa + aditivo Paraflu' },
+        { id: 'SRV-004', reason: 'Aproveite o pacote 4 rodas por R$ 80' }
+      );
+    }
+    if (categories.has('baterias')) {
+      candidates.push(
+        { id: 'CMB-03', reason: 'Check térmico + aditivo enquanto revisa' },
+        { id: 'SRV-004', reason: 'Pacote Alinhamento 3D + Balanceamento' }
+      );
+    }
+
+    // Universal high-value workshop fallbacks
+    candidates.push(
+      { id: 'SRV-004', reason: 'Pacote 4 rodas em oferta (R$ 80)' },
+      { id: 'CMB-03', reason: 'Evita superaquecimento na Estrada do Coco' },
+      { id: 'CMB-05', reason: 'Sangria + fluido VW DOT 4 p/ segurança' }
+    );
+
+    const seen = new Set<string>();
+    const resolved: { item: CatalogItem; reason: string }[] = [];
+
+    for (const cand of candidates) {
+      if (inCartIds.has(cand.id) || seen.has(cand.id)) continue;
+      const found = CATALOG_ITEMS.find((i) => i.id === cand.id);
+      if (found) {
+        seen.add(cand.id);
+        resolved.push({ item: found, reason: cand.reason });
+      }
+      if (resolved.length >= 2) break;
+    }
+
+    return resolved;
+  }, [items]);
 
   return (
     <>
@@ -337,14 +395,14 @@ export const WhatsAppCartDrawer: React.FC<WhatsAppCartDrawerProps> = ({
                 ))}
               </div>
 
-              {/* Quick Upsell ("Leve junto" NatureBarr style) */}
-              {upsellItems.length > 0 && (
+              {/* Context-aware mechanical upsell ("Aproveite a ida à rampa") */}
+              {smartUpsells.length > 0 && (
                 <div className="pt-2 border-t border-white/10 space-y-2">
                   <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    Aproveite a ida à rampa:
+                    Aproveite a ida à rampa (combinam com seu pedido):
                   </div>
                   <div className="grid grid-cols-1 gap-2">
-                    {upsellItems.map((u) => (
+                    {smartUpsells.map(({ item: u, reason }) => (
                       <div
                         key={u.id}
                         className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2"
@@ -353,7 +411,10 @@ export const WhatsAppCartDrawer: React.FC<WhatsAppCartDrawerProps> = ({
                           <div className="text-[11px] font-bold text-slate-100 truncate">
                             {u.title}
                           </div>
-                          <div className="font-mono text-[10px] text-tosta-gold">
+                          <div className="text-[10px] text-emerald-300/90 truncate mt-0.5">
+                            {reason}
+                          </div>
+                          <div className="font-mono text-[10px] text-tosta-gold mt-0.5">
                             {formatBRL(u.price)}
                           </div>
                         </div>
